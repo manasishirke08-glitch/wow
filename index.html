@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>PRANAY ❤️ MANSI – 21 MONTHS SPECIAL</title>
+<style>
+:root{--bg:#2a0f4a;--fg:#fff;--pk:#ff5fa8;--card:#fff;--ink:#4a1a6a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{--bg:#1a0838}}
+:root[data-theme="dark"]{--bg:#1a0838}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif}
+#st{position:relative;max-width:900px;margin:0 auto;user-select:none}
+canvas{width:100%;display:block;image-rendering:pixelated;background:#6a3fa8}
+#ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(40,10,70,.75);overflow:auto}
+#ov.fin{align-items:flex-start;background:none;pointer-events:none}
+.card{background:var(--card);color:var(--ink);border-radius:16px;padding:14px 18px;max-width:88%;box-shadow:0 6px 24px #0006;pointer-events:auto}
+.fin .card{margin-top:8px;background:#fffffff0;font-size:clamp(11px,2.2vw,18px);line-height:1.4;white-space:pre-line}
+h1{margin:4px 0;font-size:clamp(20px,4vw,34px);color:#d6246e}h3{margin:4px 0}p{margin:8px 0;line-height:1.4}
+.b{display:block;margin:8px auto;background:var(--pk);color:#fff;border:0;border-radius:12px;padding:10px 18px;font-size:16px;cursor:pointer}.b:disabled{opacity:.5}
+#mute{position:absolute;top:6px;right:6px;background:#0007;color:#fff;border:0;border-radius:10px;padding:6px 10px;font-size:14px;cursor:pointer}
+#ct{display:none;position:absolute;bottom:8px;left:8px;right:8px;justify-content:space-between;touch-action:none}
+#ct button{width:62px;height:62px;border-radius:50%;border:0;background:#fff5;color:#fff;font-size:24px}
+@media(pointer:coarse){#ct.on{display:flex}}
+</style></head><body><div id="st"><canvas id="c" width="800" height="450"></canvas>
+<button id="mute">🔊 Sound ON</button><div id="ct"><div><button id="bl">◀</button> <button id="br">▶</button></div><button id="bj">⬆</button></div>
+<div id="ov"></div></div>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),cv=$('#c'),g=cv.getContext('2d'),ov=$('#ov'),W=800,H=450,GY=380,WORLD=2400;
+let st='start',T=0,hearts=0,qi=0,on=true,ac,mi,ut=0,keys={l:0,r:0,j:0};
+const p={x:60,y:GY,vy:0,on:1,f:1,inv:0};
+const HP=[[250,340],[420,270],[560,340],[800,340],[960,270],[1150,340],[1400,270],[1600,340],[1800,270],[2100,340]].map(a=>({x:a[0],y:a[1],got:0}));
+const OB=[{x:680,t:0},{x:1250,t:1},{x:1950,t:2}];
+/* ---- sound ---- */
+function snd(f,d=.1,t='square',v=.05,f2){if(!on)return;try{ac=ac||new AudioContext();let o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;o.type=t;o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(a);a.connect(ac.destination);o.start();o.stop(n+d)}catch(e){}}
+const mel=[523,659,784,880,784,659,587,659,523,587,659,784,659,587,523,392];
+function music(){clearInterval(mi);let i=0;mi=setInterval(()=>{if(on)snd(mel[i++%16],.35,'triangle',.04)},320)}
+function win(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>snd(f,.25,'triangle',.07),i*130))}
+$('#mute').addEventListener('click',()=>{on=!on;$('#mute').textContent=on?'🔊 Sound ON':'🔇 Sound OFF'});
+/* ---- pixel sprites ---- */
+const PR=['..dddddd..','.dddddddd.','.dssssssd.','.ssksskss.','.ssssssss.','..ssmmss..','..bbbbbb..','.bbbbbbbb.','.sbbbbbbs.','..bbbbbb..'],
+MA=['..dddddd..','dddddddddd','dssssssssd','dssksskssd','dssssssssd','d.ssmmss.d','..bbbbbb..','.bbbbbbbb.','bbbbbbbbbb','.bbbbbbbb.'],
+L1=['..pp..pp..','..pp..pp..'],L2=['.pp....pp.','..pp..pp..'],S1=['..ss..ss..','..ss..ss..'],S2=['.ss....ss.','..ss..ss..'];
+const PC={d:'#3b2a2a',s:'#f6c9a0',k:'#222',m:'#e2557a',b:'#3a8dff',p:'#4a3a8a'},MC={d:'#6a3020',s:'#f6c9a0',k:'#222',m:'#e2557a',b:'#ff6fae',p:'#ff6fae'};
+function spr(rows,x,y,s,flip,pal){rows.forEach((r,j)=>{for(let i=0;i<10;i++){let c=r[i];if(c!='.'){g.fillStyle=pal[c];g.fillRect(x+(flip?9-i:i)*s,y+j*s,s,s)}}})}
+function person(pr,x,y,s,flip,walk,w){spr(pr,x,y,s,flip,pr===PR?PC:MC);spr(pr===PR?(walk?L2:L1):(walk?S2:S1),x,y+10*s,s,flip,pr===PR?PC:MC)}
+/* ---- game ---- */
+function reset(){hearts=0;HP.forEach(h=>h.got=0);Object.assign(p,{x:60,y:GY,vy:0,on:1,f:1,inv:0});st='play';ov.style.display='none';ov.className=''}
+function upd(){T++;if(st=='unlock'){if(--ut<=0)quiz();return}if(st!='play')return;
+let v=(keys.r-keys.l)*4;if(v)p.f=v>0?1:-1;p.x=Math.max(0,Math.min(WORLD-30,p.x+v));
+if(keys.j&&p.on){p.vy=-12;p.on=0;snd(500,.15,'square',.05,900)}
+p.vy+=.6;p.y+=p.vy;if(p.y>=GY){p.y=GY;p.vy=0;p.on=1}if(p.inv>0)p.inv--;
+let cx=p.x+12,cy=p.y-16;
+for(const h of HP)if(!h.got&&Math.abs(h.x-cx)<26&&Math.abs(h.y-cy)<30){h.got=1;hearts++;snd(880,.12,'triangle',.08,1320)}
+for(const o of OB)if(!p.inv&&p.x+22>o.x+3&&p.x+2<o.x+31&&p.y>GY-26){p.x=Math.max(0,p.x-110);p.inv=70;snd(160,.3,'sawtooth',.07,60)}
+if(hearts>=10){st='unlock';ut=110;win()}}
+function em(s,x,y,z){g.font=z+'px sans-serif';g.fillText(s,x,y)}
+function sky(c0,c1,cm){let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,c0);gr.addColorStop(1,c1);g.fillStyle=gr;g.fillRect(0,0,W,H);
+for(let i=0;i<45;i++){g.fillStyle=(T+i*7)%50<25?'#fff':'#fff8';g.fillRect((i*97-cm*.1+3600)%W,(i*53)%240,3,3)}
+g.fillStyle='#ffffff55';for(let i=0;i<5;i++){let x=((i*260-cm*.3)%1300+1300)%1300-150,y=60+i%3*45;g.beginPath();g.ellipse(x,y,50,16,0,0,7);g.ellipse(x+30,y-10,30,14,0,0,7);g.fill()}}
+function draw(){g.textAlign='center';g.textBaseline='middle';
+if(st=='final'){sky('#ffd1e8','#ff8fc4',0);for(let i=0;i<14;i++)em('💗',(i*61+T*.3*(i%3+1))%W,H-((T*(.6+i%4*.3)+i*40)%H),20+i%3*6);
+g.fillStyle='#ff7ab8';g.fillRect(0,GY,W,H-GY);for(let x=20;x<W;x+=50)em('🌸',x,GY+18,22);
+let s=8;person(PR,300,GY-10*s-2*s,s,0,0);person(MA,420,GY-12*s,s,1,0);em('💖',400,GY-150+Math.sin(T/10)*8,48);return}
+let cm=Math.max(0,Math.min(WORLD-W,p.x-300));sky('#6a3fa8','#ff9ccf',cm);
+g.save();g.translate(-cm,0);g.fillStyle='#e8509a';g.fillRect(0,GY,WORLD,H-GY);g.fillStyle='#ff8cc6';g.fillRect(0,GY,WORLD,6);
+for(let x=40;x<WORLD;x+=120)em('🌷',x,GY+22,20);
+for(const o of OB){let x=o.x;if(o.t==0){g.fillStyle='#8a7aa0';g.beginPath();g.roundRect(x,GY-26,34,26,8);g.fill()}
+else if(o.t==1){g.fillStyle='#5b2a86';for(let i=0;i<3;i++){g.beginPath();g.moveTo(x+i*12,GY);g.lineTo(x+i*12+6,GY-28);g.lineTo(x+i*12+12,GY);g.fill()}}
+else{g.fillStyle='#3aa86b';g.beginPath();g.arc(x+17,GY-14,16,0,7);g.fill()}
+g.fillStyle='#fff';g.fillRect(x+9,GY-18,5,5);g.fillRect(x+20,GY-18,5,5);g.fillStyle='#000';g.fillRect(x+11,GY-16,2,3);g.fillRect(x+22,GY-16,2,3)}
+for(const h of HP)if(!h.got)em('❤️',h.x,h.y+Math.sin(T/12+h.x)*4,28);
+if(!(p.inv&&(T>>2)%2)){person(PR,p.x-3,p.y-36,3,p.f<0,(keys.l||keys.r)&&p.on&&(T>>3)%2)}
+g.restore();g.textAlign='left';g.fillStyle='#fff';g.font='bold 22px sans-serif';g.fillText('❤️ '+hearts+' / 10',14,26);g.textAlign='center';
+if(st=='unlock'){g.fillStyle='#0008';g.fillRect(150,150,500,90);g.fillStyle='#fff';g.font='bold 24px sans-serif';g.fillText('💗 10 hearts! Next screen unlocked…',W/2,195)}}
+/* ---- quiz ---- */
+const Q=[['What is the best way to start a day?',[['Scrolling my phone silently 📱','Hmm… a message from your favourite person is better 😄'],['A good-morning text from my favourite person 💌','Perfect answer! ❤️'],['Hiding under the blanket 🛌','Cozy! But hugs are even cozier 🤗']]],
+['What makes a notification the BEST one?',[['A big sale offer 🛍️','Not as exciting as a message from your person 😂'],['A message from my favourite person 💬','Yesss! That’s the one! ❤️'],['“Battery low” 🔋','Nooo, that’s the worst notification 😭']]],
+['What is the best way to cheer up someone you love?',[['A big warm hug 🤗','Correct! Hugs fix everything ❤️'],['Stay silent 🙈','Hmm… hugs are better 😄'],['Run away 🏃','Please come back, I need hugs 😂']]],
+['What does love need the most?',[['Super-fast wifi 📶','Helpful, but not the most important 😂'],['Care, time and lots of laughter 😊','Beautiful answer! ❤️'],['A giant castle 🏰','Castles are nice, but love matters more 💕']]],
+['What is the best ending to a day?',[['Talking to my favourite person 🌙','Awww, perfect! ❤️'],['Scrolling reels forever 📱','Okay… but talking to me is better 😄'],['Sleeping at 6 PM 😴','Sleepy baby! But still cute 💤']]]];
+function card(h){ov.className='';ov.style.display='flex';ov.innerHTML='<div class="card">'+h+'</div>';return ov.firstChild}
+function btn(parent,txt,fn){let b=document.createElement('button');b.className='b';b.textContent=txt;b.addEventListener('click',fn);parent.appendChild(b);return b}
+function quiz(){st='quiz';qi=0;ask()}
+function ask(){let q=Q[qi],c=card('<h3>💌 Question '+(qi+1)+' of 5</h3><p>'+q[0]+'</p>'),bs=[];
+let r=document.createElement('p');q[1].forEach(a=>{bs.push(btn(c,a[0],()=>{bs.forEach(x=>x.disabled=true);r.textContent=a[1];snd(784,.2,'triangle',.07);c.appendChild(r);btn(c,qi<4?'Next ▶':'🎁 Unlock my surprise',()=>{qi++;qi<5?ask():final()})}))})}
+function final(){st='final';win();ov.className='fin';ov.style.display='flex';ov.innerHTML='<div class="card"><b>Happy 21 Months, Shona! ❤️</b>\nThank you for being my favourite person, my favourite notification and my cutest headache.\nI want many more months, years and beautiful memories with you.\nI love you, Pranay! ❤️\n<b>Forever yours, Mansi.</b></div>';btn(ov.firstChild,'🔁 Play again',reset)}
+function start(){let c=card('<h1>PRANAY ❤️ MANSI</h1><h3>21 MONTHS SPECIAL</h3><p>Help Pranay collect 10 hearts ❤️<br>Move: ← → (or A / D) &nbsp; Jump: Space</p>');btn(c,'▶ Start Game',()=>{reset();music();snd(660,.2,'triangle')})}
+/* ---- input & loop ---- */
+const km={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',' ':'j',Spacebar:'j'};
+addEventListener('keydown',e=>{if(km[e.key]){keys[km[e.key]]=1;if(st=='play')e.preventDefault()}});
+addEventListener('keyup',e=>{if(km[e.key])keys[km[e.key]]=0});addEventListener('blur',()=>{keys.l=keys.r=keys.j=0});
+[['#bl','l'],['#br','r'],['#bj','j']].forEach(([s,k])=>{let b=$(s);b.addEventListener('pointerdown',e=>{keys[k]=1;e.preventDefault()});['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>keys[k]=0))});
+$('#ct').classList.add('on');
+let last=0,acc=0;function loop(t){requestAnimationFrame(loop);acc+=Math.min(t-last,100);last=t;while(acc>=16.67){acc-=16.67;upd()}draw()}
+window.__g={p,HP,OB,upd,draw,keys,get st(){return st},get hearts(){return hearts}};
+start();requestAnimationFrame(loop);
+})();
+</script></body></html>
